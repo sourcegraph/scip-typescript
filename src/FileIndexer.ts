@@ -47,7 +47,7 @@ export class FileIndexer {
   private localSymbolTable: Map<ts.Node, ScipSymbol> = new Map()
   private symbolInformation: Map<string, SymbolInformation> = new Map()
   private occurrenceKeys: Set<string> = new Set()
-  private workingDirectoryRegExp: RegExp
+  private workingDirectory: string
   constructor(
     public readonly checker: ts.TypeChecker,
     public readonly options: ProjectOptions,
@@ -63,7 +63,7 @@ export class FileIndexer {
       value: string
     ) => string = value => value
   ) {
-    this.workingDirectoryRegExp = new RegExp(options.cwd, 'g')
+    this.workingDirectory = options.cwd
   }
   public index(): void {
     // Uncomment below if you want to skip certain files for local development.
@@ -415,7 +415,7 @@ export class FileIndexer {
 
   private sanitizeDocumentation(value: string): string {
     // Absolute paths make documentation machine-specific.
-    const documentation = value.replace(this.workingDirectoryRegExp, '')
+    const documentation = value.replaceAll(this.workingDirectory, '')
     return this.transformDocumentation(documentation)
   }
   private addSymbolInformation(

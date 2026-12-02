@@ -67,6 +67,54 @@ test('local prototype owners stay out of the global symbol table', () => {
   )
 })
 
+test('working directory is removed literally from documentation', () => {
+  const fixtureCwd = path.resolve('snapshots/input/prototype-members')
+  const cwd = `${fixtureCwd}[folder.+`
+  const fileName = path.join(fixtureCwd, 'src/connection.mjs')
+  const program = ts.createProgram([fileName], {
+    allowJs: true,
+    noEmit: true,
+    target: ts.ScriptTarget.ES2022,
+  })
+  const sourceFile = program.getSourceFile(fileName)!
+  const indexer = new FileIndexer(
+    program.getTypeChecker(),
+    {
+      cwd,
+      projectRoot: fixtureCwd,
+      projectDisplayName: 'prototype-members',
+      output: '',
+      inferTsconfig: false,
+      progressBar: false,
+      yarnWorkspaces: false,
+      yarnBerryWorkspaces: false,
+      pnpmWorkspaces: false,
+      npmWorkspaces: false,
+      globalCaches: true,
+      indexedProjects: new Set(),
+      writeIndex: () => {},
+    },
+    Input.fromFile(fileName),
+    create(DocumentSchema),
+    new Map(),
+    new Map(),
+    new Packages(fixtureCwd),
+    sourceFile,
+    typescriptSourceInfo(sourceFile),
+    new Map()
+  )
+  const sanitizeDocumentation = (
+    indexer as unknown as {
+      sanitizeDocumentation(value: string): string
+    }
+  ).sanitizeDocumentation.bind(indexer)
+
+  assert.equal(
+    sanitizeDocumentation(`before ${cwd} after ${fixtureCwd}x`),
+    `before  after ${fixtureCwd}x`
+  )
+})
+
 test('lone surrogates in documentation and symbols survive serialization', () => {
   const cwd = path.resolve('snapshots/input/syntax')
   const fileName = path.join(cwd, 'src/surrogates.ts')
