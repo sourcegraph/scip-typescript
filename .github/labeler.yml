@@ -1,4 +1,2 @@
-team/graph:
-  - '/.*/'
-graph/scip-typescript:
+scip-typescript:
   - '/.*/'
