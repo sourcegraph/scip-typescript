@@ -782,7 +782,7 @@ export class FileIndexer {
       }
     }
 
-    const desc = this.descriptor(node)
+    const desc = FileIndexer.descriptor(node)
     if (desc) {
       return this.cached(node, ScipSymbol.global(owner, desc))
     }
@@ -803,7 +803,7 @@ export class FileIndexer {
     this.globalSymbolTable.set(node, symbol)
     return symbol
   }
-  private descriptor(node: ts.Node): Descriptor | undefined {
+  private static descriptor(node: ts.Node): Descriptor | undefined {
     if (
       ts.isInterfaceDeclaration(node) ||
       ts.isEnumDeclaration(node) ||
@@ -855,7 +855,7 @@ export class FileIndexer {
       return metaDescriptor(node.typeName.getText())
     }
     if (ts.isTypeLiteralNode(node)) {
-      return metaDescriptor('typeLiteral' + this.localCounter.next().toString())
+      return metaDescriptor('typeLiteral' + typeLiteralOrdinal(node).toString())
     }
     return undefined
   }
@@ -1050,8 +1050,44 @@ function accessName(node: ts.Node): string | undefined {
   return undefined
 }
 
+const typeLiteralOrdinals = new WeakMap<
+  ts.SourceFile,
+  Map<ts.TypeLiteralNode, number>
+>()
+
+/**
+ * Returns the position of the type literal among the numbered type literals of
+ * its own source file, in source order. Type alias bodies are not numbered
+ * because their members are named after the alias. The result depends only on
+ * the declaring source file, not on the file or project being indexed.
+ */
+function typeLiteralOrdinal(node: ts.TypeLiteralNode): number {
+  const sourceFile = node.getSourceFile()
+  let ordinals = typeLiteralOrdinals.get(sourceFile)
+  if (!ordinals) {
+    const fileOrdinals = new Map<ts.TypeLiteralNode, number>()
+    const visit = (child: ts.Node): void => {
+      if (ts.isTypeLiteralNode(child) && !isTypeAliasBody(child)) {
+        fileOrdinals.set(child, fileOrdinals.size)
+      }
+      ts.forEachChild(child, visit)
+    }
+    visit(sourceFile)
+    ordinals = fileOrdinals
+    typeLiteralOrdinals.set(sourceFile, ordinals)
+  }
+  // forEachChild does not descend into JSDoc. Type literals there get
+  // numbers after the walked ones, from their offset, which stay unique.
+  return ordinals.get(node) ?? ordinals.size + node.getStart(sourceFile)
+}
+
+function isTypeAliasBody(node: ts.Node): boolean {
+  return ts.isTypeLiteralNode(node) && ts.isTypeAliasDeclaration(node.parent)
+}
+
 function isAnonymousContainerOfSymbols(node: ts.Node): boolean {
   return (
+    isTypeAliasBody(node) ||
     ts.isModuleBlock(node) ||
     ts.isImportDeclaration(node) ||
     (ts.isImportClause(node) && !node.name) ||
