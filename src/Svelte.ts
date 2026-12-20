@@ -372,11 +372,6 @@ class SvelteSourceInfo implements SourceInfo {
     if (ts.isFunctionDeclaration(node) && node.name?.text === '$$render') {
       return this.sourceFile
     }
-    if (ts.isTypeLiteralNode(node) && ts.isTypeAliasDeclaration(node.parent)) {
-      // A type alias already provides a stable owner. Keeping the generated
-      // typeLiteral counter would make prop symbols vary between projects.
-      return node.parent
-    }
     return this.storeDeclarations.get(node) ?? node
   }
 

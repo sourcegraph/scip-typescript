@@ -18,14 +18,14 @@ export const importedShorthand = 'value'
 //           ^^^^^^^^^^^^^^^^^ definition syntax 1.0.0 src/`property-assignment.ts`/importedShorthand.
 type A = { a: string; b: number }
 //   ^ definition syntax 1.0.0 src/`property-assignment.ts`/A#
-//         ^ definition syntax 1.0.0 src/`property-assignment.ts`/A#typeLiteral3:a.
-//                    ^ definition syntax 1.0.0 src/`property-assignment.ts`/A#typeLiteral3:b.
+//         ^ definition syntax 1.0.0 src/`property-assignment.ts`/A#a.
+//                    ^ definition syntax 1.0.0 src/`property-assignment.ts`/A#b.
 export function typedPropertyAssignment(): A {
 //              ^^^^^^^^^^^^^^^^^^^^^^^ definition syntax 1.0.0 src/`property-assignment.ts`/typedPropertyAssignment().
 //                                         ^ reference syntax 1.0.0 src/`property-assignment.ts`/A#
   // prettier-ignore
   return { a: 'a', "b": 10 }
-//         ^ reference syntax 1.0.0 src/`property-assignment.ts`/A#typeLiteral3:a.
-//                 ^^^ reference syntax 1.0.0 src/`property-assignment.ts`/A#typeLiteral3:b.
+//         ^ reference syntax 1.0.0 src/`property-assignment.ts`/A#a.
+//                 ^^^ reference syntax 1.0.0 src/`property-assignment.ts`/A#b.
 }
 

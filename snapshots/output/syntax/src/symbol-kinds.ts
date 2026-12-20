@@ -18,7 +18,7 @@ export type Alias<T> = { value: T }
 //          kind TypeAlias
 //                ^ definition syntax 1.0.0 src/`symbol-kinds.ts`/Alias#[T]
 //                kind TypeParameter
-//                       ^^^^^ definition syntax 1.0.0 src/`symbol-kinds.ts`/Alias#typeLiteral0:value.
+//                       ^^^^^ definition syntax 1.0.0 src/`symbol-kinds.ts`/Alias#value.
 //                       kind Property
 //                              ^ reference syntax 1.0.0 src/`symbol-kinds.ts`/Alias#[T]
 
@@ -150,14 +150,14 @@ export function identity<T>(value: T): T {
 //                                 ^ reference syntax 1.0.0 src/`symbol-kinds.ts`/identity().[T]
 //                                     ^ reference syntax 1.0.0 src/`symbol-kinds.ts`/identity().[T]
   const local = value
-//      ^^^^^ definition local 3
+//      ^^^^^ definition local 2
 //      kind Constant
 //              ^^^^^ reference syntax 1.0.0 src/`symbol-kinds.ts`/identity().(value)
   let mutableLocal = local
-//    ^^^^^^^^^^^^ definition local 6
+//    ^^^^^^^^^^^^ definition local 5
 //    kind Variable
-//                   ^^^^^ reference local 3
+//                   ^^^^^ reference local 2
   return mutableLocal
-//       ^^^^^^^^^^^^ reference local 6
+//       ^^^^^^^^^^^^ reference local 5
 }
 
