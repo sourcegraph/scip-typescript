@@ -98,9 +98,9 @@ export class SvelteSupport {
         emitOnTemplateError: true,
       })
     } catch (error) {
-      const message = `failed to transform ${fileName}: ${
+      const transformError =
         error instanceof Error ? error.message : String(error)
-      }`
+      const message = `failed to transform ${fileName}: ${transformError}`
       if (onError) {
         onError(message)
       } else {
@@ -115,7 +115,7 @@ export class SvelteSupport {
       )
       this.sourceInfos.set(
         sourceFile,
-        new SvelteSourceInfo(sourceFile, text, undefined)
+        new SvelteSourceInfo(sourceFile, text, undefined, transformError)
       )
       return sourceFile
     }
@@ -219,7 +219,8 @@ class SvelteSourceInfo implements SourceInfo {
   constructor(
     private readonly sourceFile: ts.SourceFile,
     public readonly originalText: string,
-    private readonly sourceMap: SourceMapInput | undefined
+    private readonly sourceMap: SourceMapInput | undefined,
+    public readonly transformError?: string
   ) {
     this.fileName = sourceFile.fileName
     this.lines = originalText.split('\n')

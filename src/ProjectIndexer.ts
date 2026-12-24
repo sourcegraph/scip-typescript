@@ -130,6 +130,7 @@ export class ProjectIndexer {
   private hasConstructor: Map<ts.ClassDeclaration, boolean> = new Map()
   private packages: Packages
   private indexedFiles: Set<string>
+  private failedTransforms: Map<string, string>
   private sourceInfos: Map<ts.SourceFile, SourceInfo>
   private readonly hasSvelte: boolean
   constructor(
@@ -162,6 +163,7 @@ export class ProjectIndexer {
     this.checker = this.program.getTypeChecker()
     this.packages = new Packages(options.projectRoot)
     this.indexedFiles = cache.indexedFiles
+    this.failedTransforms = cache.failedTransforms
     this.sourceInfos = sourceInfos
   }
   public index(): void {
@@ -222,6 +224,15 @@ export class ProjectIndexer {
       }
       const sourceInfo =
         this.sourceInfos.get(sourceFile) ?? typescriptSourceInfo(sourceFile)
+      if (sourceInfo.transformError !== undefined) {
+        // An empty document would look like a file without any references, so
+        // leave the file out of the index and let the caller report it.
+        this.failedTransforms.set(
+          sourceInfo.fileName,
+          sourceInfo.transformError
+        )
+        continue
+      }
       const document = create(DocumentSchema, {
         language:
           sourceInfo.language ?? languageForFileName(sourceInfo.fileName),

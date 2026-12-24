@@ -68,6 +68,7 @@ test('only deduplicates documents after successful emission', () => {
       sources: new Map(),
       parsedCommandLines: new Map(),
       indexedFiles: new Set(),
+      failedTransforms: new Map(),
       sourceInfos: new Map(),
     }
     const options: ProjectOptions = {
