@@ -38,6 +38,8 @@ export interface GlobalCache {
   >
   parsedCommandLines: Map<string, ts.ParsedCommandLine>
   indexedFiles: Set<string>
+  /** Error messages of files omitted from the index, keyed by file name. */
+  failedTransforms: Map<string, string>
   sourceInfos: Map<ts.SourceFile, SourceInfo>
 }
 

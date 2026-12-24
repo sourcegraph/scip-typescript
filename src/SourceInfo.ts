@@ -9,6 +9,8 @@ export interface SourceInfo {
   readonly originalText: string
   readonly language?: string
   readonly isSvelte: boolean
+  /** Set when the source could not be transformed into TypeScript. */
+  readonly transformError?: string
 
   range(node: ts.Node): Range | undefined
   /**

@@ -27,6 +27,9 @@ import { inferTsconfig } from './inferTsconfig.js'
 import { ProjectIndexer } from './ProjectIndexer.js'
 import { svelteFileExtension } from './Svelte.js'
 
+// Limits log spam in projects where many files fail to transform.
+const maxReportedFailedTransforms = 5
+
 export function main(): void {
   mainCommand((projects, options) => indexCommand(projects, options)).parse(
     process.argv
@@ -65,6 +68,7 @@ export function indexCommand(
     sources: new Map(),
     parsedCommandLines: new Map(),
     indexedFiles: new Set(),
+    failedTransforms: new Map(),
     sourceInfos: new Map(),
   }
   try {
@@ -98,6 +102,7 @@ export function indexCommand(
     }
   } finally {
     fs.close(output)
+    reportFailedTransforms(cache.failedTransforms, options.cwd)
     if (documentCount > 0) {
       console.log(`done ${options.output}`)
     } else {
@@ -109,6 +114,30 @@ export function indexCommand(
       )
     }
   }
+}
+
+function reportFailedTransforms(
+  failedTransforms: Map<string, string>,
+  cwd: string
+): void {
+  if (failedTransforms.size === 0) {
+    return
+  }
+  const lines = [
+    `warning: omitted ${failedTransforms.size} file(s) from the index because they failed to transform:`,
+  ]
+  for (const [fileName, error] of [...failedTransforms].slice(
+    0,
+    maxReportedFailedTransforms
+  )) {
+    // Svelte appends a documentation link on a second line.
+    lines.push(`  ${path.relative(cwd, fileName)}: ${error.split('\n')[0]}`)
+  }
+  const remaining = failedTransforms.size - maxReportedFailedTransforms
+  if (remaining > 0) {
+    lines.push(`  ... and ${remaining} more`)
+  }
+  console.error(lines.join('\n'))
 }
 
 function makeAbsolutePath(cwd: string, relativeOrAbsolutePath: string): string {
